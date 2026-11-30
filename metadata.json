@@ -1,0 +1,6 @@
+{
+  "name": "StockFlow",
+  "description": "Every item. Every location. In control. Cloud Inventory Management System for Australian SMEs, manufacturers, wholesalers and distributors.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

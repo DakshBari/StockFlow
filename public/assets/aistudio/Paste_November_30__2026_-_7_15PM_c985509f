@@ -1,0 +1,1425 @@
+# StockFlow — Fix and Enforce Role-Based Visibility and Access Control Throughout the Entire Application
+
+The role-based access system has already been added to StockFlow, but the implementation is currently incorrect. Almost every role can still see nearly everything.
+
+**Your task is to AUDIT, FIX and FULLY ENFORCE role-based visibility, data access, navigation and actions across the entire existing StockFlow application.**
+
+Do not merely add more role badges, hide a few buttons, or create another permission screen. Fix the actual implementation.
+
+## 1. CRITICAL REQUIREMENT
+
+Each demo role must have a genuinely different application experience.
+
+The active user's role must determine:
+
+- Which sidebar navigation items are visible.
+- Which pages they can access.
+- Which tabs they can see.
+- Which buttons and actions they can see.
+- Which tables, records, columns and data they can see.
+- Which dashboard cards and charts they can see.
+- Which filters and dropdown options they can use.
+- Which modals and drawers they can open.
+- Which forms they can interact with.
+- Which actions are permitted.
+- Which warehouse data they can access.
+- Which reports they can view.
+- Which settings they can access.
+
+**A role must not be able to see restricted information simply because it exists in the application.**
+
+Do not treat this as a cosmetic UI change.
+
+Implement permission enforcement throughout the application.
+
+---
+
+## 2. FIRST AUDIT THE EXISTING IMPLEMENTATION
+
+Before modifying anything, inspect the entire existing RBAC implementation.
+
+Inspect:
+
+- The active demo user state.
+- Role definitions.
+- Permission definitions.
+- Permission helper functions.
+- Sidebar navigation.
+- Dashboard.
+- Products.
+- Warehouses.
+- Stock Movements.
+- Stocktakes.
+- Purchase Orders.
+- Suppliers.
+- Manufacturing.
+- Reports.
+- Settings.
+- Users & Permissions.
+- All tables.
+- All drawers.
+- All modals.
+- All forms.
+- All buttons and action handlers.
+- Warehouse selectors.
+- Dashboard charts.
+- Filters.
+- Search.
+- Data summaries.
+- LocalStorage persistence.
+- State management and reducers.
+
+Identify why the current role restrictions are not being applied consistently.
+
+Check for the following implementation problems:
+
+- Role restrictions only exist in the sidebar.
+- Buttons are hidden but the underlying action still works.
+- Pages display unrestricted datasets.
+- Components don't check the active user's role.
+- Permission helpers are defined but not used.
+- Permission checks are inconsistent.
+- Restricted records are still rendered.
+- Restricted warehouse data is included in charts and summaries.
+- Restricted pages can be opened through internal navigation.
+- Modal and drawer actions bypass permissions.
+- Dropdowns contain restricted options.
+- Role switching doesn't correctly update the application.
+- Previously rendered screens remain visible after switching roles.
+- Permissions are bypassed through alternate buttons or workflows.
+
+Fix the root causes.
+
+Do not rebuild the application.
+
+Do not remove existing features.
+
+Do not create duplicate modules or workflows.
+
+---
+
+## 3. CENTRALISE AND ENFORCE PERMISSIONS
+
+Use the existing permission architecture and state management.
+
+If the current implementation is incomplete, fix and strengthen it.
+
+Create or correctly implement a single central permission system that includes:
+
+- Role definitions.
+- Permission definitions.
+- Active user role.
+- Warehouse assignments.
+- Module access.
+- Record access.
+- Action access.
+- Permission-based data filtering.
+- Permission-based navigation.
+- Permission-based component rendering.
+
+Use shared permission helpers consistently throughout the application.
+
+Conceptually:
+
+- hasPermission(permission)
+- hasAnyPermission(permissions)
+- hasAllPermissions(permissions)
+- canAccessModule(module)
+- canAccessWarehouse(warehouseId)
+- getAccessibleWarehouses(user)
+- canPerformAction(permission, resource)
+
+Do not create independent role logic in individual components.
+
+Do not use scattered checks such as role === "Admin" throughout the application when a central permission system can handle it.
+
+Every screen and action must use the same permission source.
+
+---
+
+## 4. ROLE DEFINITIONS AND STRICT ACCESS MATRIX
+
+Implement the following role restrictions exactly, using the existing modules and workflows.
+
+### ROLE 1 — OWNER / ADMIN
+
+Demo user: Alex Morgan.
+
+<escape>Full access to the entire StockFlow application.</escape>
+
+Allow:
+
+- Dashboard: all dashboard data.
+- Products: view, create, edit, manage and supported deletion.
+- Inventory: all stock, adjustments, transfers and stock management.
+- Warehouses: all warehouses and warehouse configuration.
+- Stock Movements: all movements and supported operations.
+- Stocktakes: create, perform, reconcile and approve.
+- Purchase Orders: create, edit, approve, receive and manage.
+- Suppliers: view, create, edit and supported deletion.
+- Manufacturing: full BOM and production management.
+- Reports: all reports.
+- Settings: all settings.
+- Users & Permissions: full management.
+- Audit Log: full access.
+
+The Owner/Admin should have unrestricted access to the existing modules and supported actions.
+
+---
+
+### ROLE 2 — INVENTORY MANAGER
+
+Demo user: Sarah Chen.
+
+<escape>Full operational inventory management, but no administrative or security management.</escape>
+
+#### Visible modules
+
+- Dashboard.
+- Products.
+- Warehouses.
+- Stock Movements.
+- Stocktakes.
+- Purchase Orders.
+- Suppliers.
+- Reports.
+- Manufacturing (read-only).
+- Relevant operational settings only if already supported.
+
+#### Dashboard
+
+Allow:
+
+- All company operational inventory KPIs.
+- Inventory value.
+- Stock levels across warehouses.
+- Low-stock alerts.
+- Stock movements.
+- Purchasing summaries.
+- Stocktake summaries.
+- Warehouse summaries.
+- Operational analytics.
+
+Do not show:
+
+- User administration.
+- Permission management.
+- Security configuration.
+- Administrative settings.
+
+#### Products
+
+Allow:
+
+- View products.
+- Create products.
+- Edit products.
+- Manage SKUs, barcodes, categories and units.
+- Manage reorder levels.
+- Manage operational product details.
+
+Restrict:
+
+- Unsafe deletion of products with transactional history or stock.
+- Administrative configuration.
+
+#### Inventory
+
+Allow:
+
+- View stock across all warehouses.
+- Stock adjustments.
+- Adjustment reasons.
+- Transfers.
+- Inventory corrections.
+- Stock movement history.
+- Reorder level management.
+
+#### Warehouses
+
+Allow:
+
+- View all warehouses.
+- View warehouse locations.
+- Manage operational warehouse locations.
+- Manage bins, zones and racks where supported.
+- Manage stock transfers.
+
+Restrict:
+
+- User assignment administration.
+- Company security settings.
+
+#### Stocktakes
+
+Allow:
+
+- Create stocktakes.
+- Assign stocktake tasks.
+- Perform counts.
+- Record discrepancies.
+- Reconcile.
+- Approve and complete stocktakes.
+- View stocktake history.
+
+#### Purchase Orders
+
+Allow:
+
+- View.
+- Create.
+- Edit drafts.
+- Submit.
+- Approve.
+- Receive.
+- Manage operational purchasing.
+- View history.
+
+#### Suppliers
+
+Allow:
+
+- View.
+- Create.
+- Edit.
+- Manage operational supplier details.
+- View purchasing history.
+
+Restrict unsafe supplier deletion where transaction history exists.
+
+#### Manufacturing
+
+<escape>Read-only access.</escape>
+
+Allow:
+
+- View BOMs.
+- View production orders.
+- View material availability.
+- View production status.
+- View relevant manufacturing inventory movements.
+
+Restrict:
+
+- Creating BOMs.
+- Editing BOMs.
+- Creating production orders.
+- Editing production orders.
+- Starting production.
+- Recording material consumption.
+- Completing production.
+
+#### Reports
+
+Allow:
+
+- Inventory reports.
+- Stock valuation.
+- Stock ageing.
+- Warehouse reports.
+- Stock movements.
+- Stocktake reports.
+- Purchasing reports.
+- Low-stock reports.
+
+#### Settings
+
+Restrict:
+
+- User management.
+- Role management.
+- Permission configuration.
+- Security configuration.
+- Company administrative settings.
+
+The Inventory Manager must not see or access Users & Permissions.
+
+---
+
+### ROLE 3 — WAREHOUSE OPERATOR
+
+Demo user: James Wilson.
+
+Assigned warehouse: Melbourne Warehouse only.
+
+<escape>This must be a genuinely restricted warehouse-floor interface, not the same application with a role badge.</escape>
+
+#### Visible modules
+
+- Dashboard.
+- Products.
+- Warehouses.
+- Stock Movements.
+- Stocktakes.
+- Purchase Orders (receiving-only).
+- Relevant existing warehouse operational screens.
+
+Do not expose:
+
+- Users & Permissions.
+- Settings.
+- Administrative reports.
+- Supplier administration.
+- Manufacturing administration.
+- Company-wide analytics.
+- Company-wide financial inventory valuation.
+
+#### Warehouse scope
+
+James must only have access to Melbourne Warehouse.
+
+Completely restrict:
+
+- Sydney Warehouse.
+- Brisbane Warehouse.
+
+This restriction must be applied to every component and dataset.
+
+Do not show restricted warehouses in:
+
+- Warehouse dropdowns.
+- Dashboard charts.
+- Inventory tables.
+- Product stock summaries.
+- Stock movement tables.
+- Stocktake tables.
+- Receiving screens.
+- Transfer screens.
+- Reports.
+- Filters.
+- Search results.
+- Warehouse cards.
+- Modal contents.
+- Drawers.
+- Data exports if supported.
+
+Do not show Sydney or Brisbane stock quantities.
+
+Do not show company-wide inventory values.
+
+Do not show unrestricted company-wide stock movement records.
+
+Do not allow switching to another warehouse.
+
+Do not allow access to another warehouse by manipulating internal navigation or screen state.
+
+#### Dashboard
+
+Show only:
+
+- Melbourne warehouse operational summary.
+- Melbourne stock levels.
+- Melbourne low-stock alerts.
+- Melbourne movements.
+- Melbourne receiving tasks.
+- Melbourne stocktake tasks.
+- Relevant warehouse operational indicators.
+
+Do not show:
+
+- Company-wide inventory value.
+- Company-wide warehouse comparisons.
+- Sydney or Brisbane data.
+- Company-wide purchasing metrics.
+- Company-wide analytics.
+
+#### Products
+
+Allow:
+
+- Search products.
+- View product information.
+- View SKU.
+- View barcode.
+- View unit of measure.
+- View Melbourne stock quantities.
+- View Melbourne bin/location details.
+
+Restrict:
+
+- Product creation.
+- Product editing.
+- Product deletion.
+- SKU changes.
+- Barcode configuration.
+- Reorder level changes.
+- Product master data management.
+
+If a product is stocked in multiple warehouses, show only Melbourne inventory quantities and Melbourne location information.
+
+Do not expose other warehouse stock in the product detail drawer or modal.
+
+#### Inventory
+
+Allow:
+
+- View Melbourne stock.
+- Receive stock through permitted receiving workflows.
+- Record permitted picking and issuing.
+- Perform supported warehouse movements.
+- View Melbourne movement history.
+- Scan items through existing supported barcode workflows.
+
+Restrict:
+
+- Arbitrary stock adjustments.
+- Unapproved corrections.
+- Company-wide inventory administration.
+- Viewing stock from other warehouses.
+
+#### Transfers
+
+Allow:
+
+- Execute assigned supported transfer tasks.
+- Confirm permitted warehouse movements.
+- Scan and confirm movement operations where supported.
+
+Restrict:
+
+- Unrestricted inter-warehouse transfers.
+- Initiating transfers to or from restricted warehouses.
+- Viewing stock in Sydney and Brisbane.
+
+Preserve the existing transfer workflow.
+
+#### Stocktakes
+
+Allow:
+
+- View assigned stocktakes.
+- Perform counts.
+- Scan products.
+- Record counted quantities.
+- Save counts.
+- Submit counts for review.
+
+Restrict:
+
+- Stocktake reconciliation.
+- Approving discrepancies.
+- Final stock adjustment.
+- Unrestricted stocktake creation.
+
+#### Purchase Orders
+
+Allow:
+
+- View receiving-related purchase orders assigned to Melbourne.
+- View expected items and quantities.
+- Receive goods against existing approved purchase orders.
+- Record received quantities.
+- Record receiving discrepancies where supported.
+
+Restrict:
+
+- Creating purchase orders.
+- Editing commercial details.
+- Approving purchase orders.
+- Cancelling purchase orders.
+- Changing suppliers.
+- Changing purchase prices.
+- Purchasing administration.
+
+#### Suppliers
+
+Allow only minimal supplier information required for receiving.
+
+Show:
+
+- Supplier name.
+- Relevant supplier information for existing receiving tasks.
+
+Restrict:
+
+- Supplier management.
+- Supplier creation.
+- Supplier editing.
+- Supplier deletion.
+- Supplier administration.
+
+Do not display the full Suppliers module unless the existing application has a specific receiving-related supplier view.
+
+#### Manufacturing
+
+Allow only existing supported warehouse tasks relevant to production, such as material picking.
+
+Restrict:
+
+- BOM management.
+- Production planning.
+- Production order creation.
+- Production order editing.
+- Production completion.
+- Unrestricted material consumption.
+
+#### Reports
+
+Allow only limited operational reports relating to Melbourne.
+
+Restrict:
+
+- Company-wide reports.
+- Inventory valuation.
+- Financial inventory reports.
+- Other warehouse data.
+- Company-wide analytics.
+
+#### Settings
+
+No access.
+
+#### Users & Permissions
+
+No access.
+
+#### Audit Log
+
+Only own operational activity if an existing supported screen allows it.
+
+No company-wide audit access.
+
+---
+
+### ROLE 4 — PRODUCTION MANAGER
+
+Demo user: Daniel Brooks.
+
+<escape>Manufacturing-focused access, not full inventory management.</escape>
+
+#### Visible modules
+
+- Dashboard.
+- Products.
+- Warehouses.
+- Stock Movements.
+- Manufacturing.
+- Reports.
+- Purchase Orders (read-only).
+- Suppliers (limited read-only).
+- Relevant inventory views.
+
+Restrict:
+
+- Users & Permissions.
+- Settings.
+- Company security configuration.
+- General inventory administration.
+- General stocktake reconciliation.
+
+#### Dashboard
+
+Show:
+
+- Active production orders.
+- Production status.
+- Material availability.
+- Component shortages.
+- Production-related stock alerts.
+- Production completion metrics.
+- Manufacturing-related stock information.
+
+Do not expose administrative metrics or user management.
+
+#### Products
+
+Allow:
+
+- View relevant raw materials.
+- View components.
+- View finished goods.
+- View SKUs.
+- View units.
+- View relevant product information.
+
+Restrict:
+
+- General product creation.
+- Product deletion.
+- General product master data management.
+
+#### Inventory
+
+Allow:
+
+- View component availability.
+- View raw material stock.
+- View finished goods.
+- View relevant warehouse locations.
+- View production-related stock movements.
+- View relevant reservations or requirements if supported.
+
+Restrict:
+
+- Arbitrary stock adjustments.
+- General inventory corrections.
+- Unrestricted transfers.
+- Reorder level management.
+- Inventory administration.
+
+#### Warehouses
+
+Allow read-only access to relevant warehouse and location information.
+
+Restrict:
+
+- Warehouse configuration.
+- Creating warehouses.
+- Managing warehouses.
+- Unrestricted transfer management.
+
+#### Stocktakes
+
+Allow read-only access to relevant production material and finished goods stocktake information.
+
+Restrict:
+
+- Creating company-wide stocktakes.
+- Reconciliation.
+- Approving adjustments.
+
+#### Purchase Orders
+
+Allow read-only access to:
+
+- Purchase orders.
+- Material replenishment status.
+- Expected materials.
+- Purchase order status.
+
+Restrict:
+
+- Creating purchase orders.
+- Editing purchase orders.
+- Approving purchase orders.
+- Purchasing administration.
+
+#### Suppliers
+
+Allow read-only access to suppliers relevant to production materials.
+
+Restrict:
+
+- Creating suppliers.
+- Editing suppliers.
+- Deleting suppliers.
+- Supplier administration.
+
+#### Manufacturing
+
+Allow:
+
+- View BOMs.
+- Create BOMs.
+- Edit BOMs.
+- Manage component quantities.
+- View material availability.
+- Create production orders.
+- Edit production orders.
+- Start production.
+- Record material consumption.
+- Complete production orders.
+- Record finished goods.
+- View production history.
+- View relevant production-related stock movements.
+
+Production workflows must reuse existing stock movement and manufacturing logic.
+
+Restrict:
+
+- Company-wide inventory administration.
+- User administration.
+- Security settings.
+
+#### Reports
+
+Allow:
+
+- Manufacturing reports.
+- Production order reports.
+- Component availability.
+- Production completion.
+- Production-related movement reports.
+- Relevant inventory reports.
+
+Restrict:
+
+- Administrative reports.
+- Security reports.
+- Unnecessary financial administration reports.
+
+#### Settings
+
+No access.
+
+#### Users & Permissions
+
+No access.
+
+#### Audit Log
+
+Allow:
+
+- Production-related history.
+- Production order history.
+- Relevant production activity.
+
+Restrict company-wide audit administration and security logs.
+
+---
+
+### ROLE 5 — VIEWER / ANALYST
+
+Demo user: Emily Taylor.
+
+<escape>Strict read-only access to the existing operational application.</escape>
+
+#### Visible modules
+
+- Dashboard.
+- Products.
+- Warehouses.
+- Stock Movements.
+- Stocktakes.
+- Purchase Orders.
+- Suppliers.
+- Manufacturing.
+- Reports.
+
+Restrict:
+
+- Users & Permissions.
+- Settings.
+- Administrative security information.
+
+#### Dashboard
+
+Allow:
+
+- Company dashboard.
+- Inventory KPIs.
+- Inventory value.
+- Low-stock alerts.
+- Warehouse summaries.
+- Purchasing summaries.
+- Stock movement analytics.
+- Manufacturing summaries.
+
+No modification actions.
+
+#### Products
+
+Allow:
+
+- View products.
+- Search products.
+- View SKUs.
+- View barcodes.
+- View categories.
+- View product details.
+- View stock levels.
+
+Restrict:
+
+- Create.
+- Edit.
+- Delete.
+- Save changes.
+- Product configuration.
+
+#### Inventory
+
+Allow:
+
+- View stock.
+- View inventory value.
+- View movements.
+- View stock history.
+- View stock by warehouse.
+
+Restrict:
+
+- Adjustments.
+- Transfers.
+- Receiving.
+- Issuing.
+- Creating movements.
+
+#### Warehouses
+
+Allow:
+
+- View all warehouses.
+- View locations.
+- View stock by warehouse.
+
+Restrict:
+
+- Managing warehouses.
+- Editing locations.
+- Creating transfers.
+- Warehouse configuration.
+
+#### Stocktakes
+
+Allow:
+
+- View stocktakes.
+- View status.
+- View history.
+- View discrepancies.
+- View results.
+
+Restrict:
+
+- Creating stocktakes.
+- Performing counts.
+- Reconciliation.
+- Approving results.
+
+#### Purchase Orders
+
+Allow:
+
+- View purchase orders.
+- View details.
+- View status.
+- View receiving status.
+- View history.
+
+Restrict:
+
+- Creating.
+- Editing.
+- Approving.
+- Receiving.
+- Cancelling.
+
+#### Suppliers
+
+Allow:
+
+- View suppliers.
+- View supplier details.
+- View purchasing history where supported.
+
+Restrict:
+
+- Creating.
+- Editing.
+- Deleting.
+
+#### Manufacturing
+
+Allow:
+
+- View BOMs.
+- View production orders.
+- View component availability.
+- View production history.
+- View relevant stock movements.
+
+Restrict:
+
+- Creating BOMs.
+- Editing BOMs.
+- Creating production orders.
+- Editing production orders.
+- Starting production.
+- Material consumption.
+- Completing production.
+
+#### Reports
+
+Allow read-only access to all existing operational reports:
+
+- Inventory valuation.
+- Stock ageing.
+- Stock movement.
+- Low-stock.
+- Warehouse.
+- Purchasing.
+- Manufacturing.
+
+Restrict:
+
+- Actions that modify operational data.
+- Saving changes to operational configuration.
+- Administrative reports.
+
+#### Settings
+
+No access.
+
+#### Users & Permissions
+
+No access.
+
+#### Audit Log
+
+Only limited operational history if it already exists within an allowed read-only module.
+
+No administrative audit or security logs.
+
+#### READ-ONLY ENFORCEMENT
+
+Viewer/Analyst must be genuinely read-only.
+
+- Do not show Create buttons.
+- Do not show Edit buttons.
+- Do not show Delete buttons.
+- Do not show Approve buttons.
+- Do not show Receive buttons.
+- Do not show Adjust Stock buttons.
+- Do not show Transfer buttons.
+- Do not show Reconcile buttons.
+- Do not show action menus containing modifications.
+- Do not allow form submissions.
+- Do not allow mutations through shared handlers.
+- Do not allow keyboard shortcuts to execute modifications.
+- Do not allow alternate workflows to modify data.
+
+Use read-only views, not editable forms with disabled buttons.
+
+---
+
+## 5. NAVIGATION MUST ACTUALLY CHANGE BY ROLE
+
+Do not show the same sidebar to every user.
+
+Implement permission-filtered navigation using the central permission engine.
+
+### Owner/Admin
+
+Full existing sidebar.
+
+### Inventory Manager
+
+Show:
+
+- Dashboard.
+- Products.
+- Warehouses.
+- Stock Movements.
+- Stocktakes.
+- Purchase Orders.
+- Suppliers.
+- Manufacturing (read-only).
+- Reports.
+
+Hide:
+
+- Users & Permissions.
+- Restricted administrative settings.
+
+### Warehouse Operator
+
+Show only:
+
+- Dashboard.
+- Products.
+- Warehouses (assigned warehouse only).
+- Stock Movements (assigned warehouse only).
+- Stocktakes (assigned warehouse only).
+- Purchase Orders (receiving-only, relevant records only).
+
+Do not expose:
+
+- Suppliers as a full module.
+- Manufacturing as a full module.
+- Reports beyond permitted operational views.
+- Settings.
+- Users & Permissions.
+- Administrative navigation.
+
+### Production Manager
+
+Show:
+
+- Dashboard.
+- Products.
+- Warehouses.
+- Stock Movements.
+- Manufacturing.
+- Reports.
+- Purchase Orders (read-only).
+- Suppliers (limited read-only).
+
+Hide:
+
+- Stocktake reconciliation.
+- Purchasing administration.
+- Users & Permissions.
+- Settings.
+
+### Viewer/Analyst
+
+Show:
+
+- Dashboard.
+- Products.
+- Warehouses.
+- Stock Movements.
+- Stocktakes.
+- Purchase Orders.
+- Suppliers.
+- Manufacturing.
+- Reports.
+
+Hide:
+
+- Settings.
+- Users & Permissions.
+
+Sidebar items must update immediately when switching roles.
+
+Do not leave inaccessible navigation items visible.
+
+---
+
+## 6. DATA VISIBILITY — THE MOST IMPORTANT PART
+
+Apply permission filtering BEFORE data is rendered.
+
+Do not render restricted records and then hide them visually.
+
+Do not simply hide restricted table columns.
+
+Do not show restricted data in:
+
+- Dashboard widgets.
+- Charts.
+- Aggregated totals.
+- Table rows.
+- Search results.
+- Filters.
+- Dropdowns.
+- Modal data.
+- Drawer data.
+- Tooltips.
+- Related record previews.
+- Stock summaries.
+- Warehouse comparison charts.
+- Reports.
+- Product details.
+- Inventory totals.
+- Purchase order summaries.
+- Movement history.
+- Stocktake history.
+
+All data displayed must be derived from data the active role is permitted to access.
+
+### Warehouse scoping
+
+For James Wilson, use a central warehouse-scoped data layer.
+
+Filter records based on the assigned warehouse before components receive or render the data.
+
+For example:
+
+- Dashboard metrics must use Melbourne records only.
+- Product inventory summaries must use Melbourne records only.
+- Stock movement lists must use Melbourne records only.
+- Stocktakes must use Melbourne records only.
+- Receiving must use Melbourne records only.
+- Warehouse reports must use Melbourne records only.
+- Transfer options must use permitted warehouse targets only.
+
+Do not use the unfiltered dataset in any warehouse operator component.
+
+### Important
+
+A user must not be able to access restricted information by:
+
+- Changing a filter.
+- Clicking a chart.
+- Opening a modal.
+- Opening a drawer.
+- Using search.
+- Navigating directly to a module.
+- Switching tabs.
+- Changing an internal route.
+- Changing a warehouse selection.
+- Clicking an alternate action.
+- Using a shared action handler.
+
+---
+
+## 7. ACTION ENFORCEMENT
+
+Permission enforcement must exist in both:
+
+1. The UI.
+2. The shared state mutation/action layer.
+
+Before every state-changing action, check permissions.
+
+Examples:
+
+- createProduct.
+- editProduct.
+- deleteProduct.
+- adjustStock.
+- transferStock.
+- createStocktake.
+- submitStocktake.
+- reconcileStocktake.
+- createPurchaseOrder.
+- approvePurchaseOrder.
+- receivePurchaseOrder.
+- editSupplier.
+- createBOM.
+- editBOM.
+- createProductionOrder.
+- startProduction.
+- consumeMaterials.
+- completeProduction.
+- editUser.
+- changeRole.
+- changeWarehouseAssignment.
+
+Use the existing action handlers and reducers where possible.
+
+Do not duplicate mutation logic.
+
+Do not let a role perform an action simply because a button was hidden or a component was opened previously.
+
+The active permission must be checked at the time the action is executed.
+
+If access is denied:
+
+- Do not mutate state.
+- Do not update inventory.
+- Do not create records.
+- Do not save changes.
+- Show a concise permission-denied notification.
+
+---
+
+## 8. MODULE ACCESS AND DIRECT NAVIGATION
+
+Implement a central module access guard.
+
+Every module must check whether the current role can access it before rendering.
+
+If a role attempts to open a restricted module:
+
+- Do not render restricted module contents.
+- Do not load restricted information into the visible screen.
+- Show a professional restricted-access state or redirect to the permitted dashboard.
+- Avoid blank screens.
+- Avoid exposing data while displaying the denied state.
+
+Do not rely on sidebar filtering alone.
+
+Use the existing navigation and module architecture.
+
+---
+
+## 9. ROLE SWITCHING MUST REFRESH THE ENTIRE EXPERIENCE
+
+When the demo user changes:
+
+- Update the active user.
+- Update the active role.
+- Update permission evaluation.
+- Update the sidebar.
+- Update the dashboard.
+- Update all data filters.
+- Update action availability.
+- Update module guards.
+- Update warehouse access.
+- Update all tables.
+- Update charts.
+- Update filters.
+- Update modal and drawer access.
+
+Do not leave data from the previous role on screen.
+
+Do not reset the inventory dataset.
+
+Preserve existing StockFlow demo state and localStorage persistence.
+
+Switching roles must be instantaneous.
+
+---
+
+## 10. USERS & PERMISSIONS
+
+Only Owner/Admin should be able to access Users & Permissions.
+
+Do not display this module to any other role.
+
+If another role attempts direct access, block it.
+
+Owner/Admin must be able to:
+
+- View seeded demo users.
+- View their roles.
+- View warehouse assignments.
+- Change roles where the existing demo supports it.
+- Change warehouse assignments.
+- Activate or deactivate demo users.
+- Inspect role permissions.
+- View relevant user activity.
+
+Ensure role changes immediately affect the user's access.
+
+Use the existing user management interface.
+
+Do not create a duplicate user management screen.
+
+---
+
+## 11. DESIGN
+
+Maintain the existing StockFlow visual design.
+
+Do not redesign the entire application.
+
+Use existing components, spacing, typography, tables, modals and layout.
+
+Role restrictions should feel natural.
+
+Do not clutter the interface with unnecessary access badges, warnings or permission labels.
+
+Restricted items should normally not appear at all in the user's navigation or interface.
+
+Use a concise permission-denied state only when a direct access attempt or restricted action is actually made.
+
+The Warehouse Operator experience should feel simplified and operational.
+
+The Viewer experience should feel like a complete reporting and inspection experience, but strictly read-only.
+
+The Production Manager experience should focus on manufacturing operations.
+
+The Inventory Manager should have a full operational inventory interface.
+
+The Owner/Admin should have the full application.
+
+---
+
+## 12. IMPLEMENTATION REQUIREMENTS
+
+- Work directly in the existing project.
+- Do not output only a plan.
+- Do not rebuild StockFlow.
+- Do not replace existing modules with mock pages.
+- Do not remove existing functionality.
+- Do not create duplicate modules.
+- Do not create duplicate workflows.
+- Do not introduce unnecessary dependencies.
+- Reuse existing state management.
+- Reuse existing components.
+- Reuse existing datasets.
+- Reuse existing navigation.
+- Reuse existing persistence.
+- Maintain existing interactive functionality.
+- Maintain responsive design.
+
+Fix the existing RBAC implementation.
+
+---
+
+## 13. TEST EACH ROLE BEFORE FINISHING
+
+Do not merely claim the roles are correct.
+
+Audit and verify every role.
+
+### Owner/Admin
+
+- Can access every existing module.
+- Can see all warehouses.
+- Can execute supported operations.
+- Can access Users & Permissions.
+- Can access Settings.
+
+### Inventory Manager
+
+- Can access operational inventory modules.
+- Can manage products.
+- Can adjust stock.
+- Can manage stocktakes and reconciliation.
+- Can manage purchasing and receiving.
+- Can manage suppliers.
+- Cannot manage users or permissions.
+- Cannot manage restricted administrative settings.
+- Cannot create or complete production operations.
+
+### Warehouse Operator
+
+- Can see Melbourne only.
+- Cannot see Sydney or Brisbane stock.
+- Cannot see company-wide inventory value.
+- Cannot access user management.
+- Cannot access settings.
+- Cannot manage suppliers.
+- Cannot approve purchase orders.
+- Cannot create purchase orders.
+- Can receive against permitted purchase orders.
+- Can perform assigned stocktakes.
+- Cannot reconcile stocktakes.
+- Cannot perform arbitrary adjustments.
+- Cannot access restricted warehouse data through any alternate screen.
+
+### Production Manager
+
+- Can access Manufacturing.
+- Can create and manage BOMs.
+- Can create production orders.
+- Can start and complete production.
+- Can record material consumption.
+- Cannot perform unrestricted inventory adjustments.
+- Cannot manage users.
+- Cannot access settings.
+- Cannot manage general purchasing.
+
+### Viewer/Analyst
+
+- Can view permitted modules.
+- Can view reports.
+- Can view inventory and operational data.
+- Cannot perform any mutation.
+- Cannot submit forms that change data.
+- Cannot adjust stock.
+- Cannot transfer stock.
+- Cannot create or approve purchase orders.
+- Cannot receive goods.
+- Cannot reconcile stocktakes.
+- Cannot create or complete production.
+- Cannot manage users.
+- Cannot access settings.
+
+### Test bypasses
+
+For each role, also test:
+
+- Direct module navigation.
+- Restricted buttons.
+- Restricted forms.
+- Modals.
+- Drawers.
+- Alternate action menus.
+- Filters.
+- Warehouse selectors.
+- Search results.
+- Shared state handlers.
+- Role switching.
+
+### Final task
+
+Fix every discovered permission leak.
+
+Verify that the active role determines what the user can actually see and do throughout the application.
+
+At the end, provide a concise implementation summary stating:
+
+- What was fixed.
+- Which modules now have role-based visibility.
+- How action enforcement works.
+- How warehouse scoping works.
+- What was tested for each role.
+- Any remaining limitations.
+
+**Do not stop after fixing the sidebar. The entire application must respect the role's permissions, visibility and data scope.**

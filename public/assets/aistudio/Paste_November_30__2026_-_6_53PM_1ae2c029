@@ -1,0 +1,1698 @@
+# StockFlow — Role-Based Demo Access, Permissions & Multi-User Experience
+
+## Objective
+
+Implement a complete, polished, interactive Role-Based Access Control (RBAC) demo experience in the existing StockFlow Inventory Management SaaS application.
+
+The objective is to allow visitors and users to instantly explore StockFlow through five predefined demo identities, each representing a realistic business role with different permissions, responsibilities, navigation visibility, operational capabilities and data access.
+
+This is a FRONTEND-ONLY SaaS DEMO. Do not build authentication, password forms, login credentials, backend APIs, databases or external services.
+
+Users must be able to select a demo role by simply clicking its card. No username, password, email verification or credential entry is required.
+
+---
+
+# 1. IMPORTANT IMPLEMENTATION RULES
+
+Before modifying the application:
+
+- Inspect the existing project structure, application state, StockFlowContext, reducers, navigation, components, localStorage persistence and all current modules.
+- Reuse the existing architecture and components wherever possible.
+- Implement this as an incremental enhancement, not a rebuild.
+- Preserve the public marketing landing page.
+- Preserve the existing interactive inventory application and its current workflows.
+- Preserve existing mock datasets, calculations, charts, tables, modals, drawers and interactions.
+- Preserve existing Australian demo data and business conventions.
+- Do not replace working functionality with static mock screens.
+- Do not introduce redundant modules, duplicate screens, duplicate navigation items or unnecessary workflows.
+- Do not create a separate application for each role.
+- Do not create five separate dashboards.
+- Do not duplicate the existing inventory, warehouse, purchasing, stocktake, supplier, manufacturing or reporting modules.
+- Do not introduce real authentication, backend infrastructure, database schemas or external integrations.
+- Do not unnecessarily add new dependencies.
+- Use the existing design system and application state management.
+
+The permission system must be centralised, reusable and consistently applied throughout the existing application.
+
+---
+
+# 2. DEMO ACCESS ARCHITECTURE
+
+Implement the following navigation flow:
+
+Public Marketing Website → Explore Demo → Demo Role Selection → Selected Role's Existing StockFlow Application
+
+The role selection screen should also be accessible through the simulated Log in button on the public marketing website.
+
+## Role selection screen
+
+Create a polished, professional demo-access screen that feels like part of a premium B2B SaaS product.
+
+### Header
+
+- StockFlow logo and wordmark.
+- A small label: "Interactive Product Demo".
+- A Back to Website link.
+- Clean, minimal header.
+- No unnecessary navigation links.
+
+### Page heading
+
+Title:
+
+"Explore StockFlow"
+
+Supporting text:
+
+"Choose how you want to experience StockFlow. Explore the platform from the perspective of different roles in a real inventory operation."
+
+### Role selection cards
+
+Create five cards with visually distinct but consistent designs.
+
+Each card should contain:
+
+- Role name.
+- Demo user's name.
+- Avatar or initials.
+- A short description of their responsibilities.
+- 3–5 representative capabilities.
+- Optional warehouse assignment label.
+- A clear Enter Demo action.
+- Subtle hover, focus and selection effects.
+
+The role cards should not feel like a traditional authentication form.
+
+Users should simply click anywhere on the card or its Enter Demo action to access the application as that identity.
+
+### Seeded demo identities
+
+1. Alex Morgan — Owner / Admin
+2. Sarah Chen — Inventory Manager
+3. James Wilson — Warehouse Operator
+4. Daniel Brooks — Production Manager
+5. Emily Taylor — Viewer / Analyst
+
+Use realistic avatar initials, consistent identity presentation and sensible fictional email addresses only where the existing user-management interface requires them.
+
+Do not require or display passwords.
+
+### Role card descriptions
+
+Alex Morgan — Owner / Admin
+
+"Complete control over your inventory business, team, settings and operations."
+
+Sarah Chen — Inventory Manager
+
+"Manage inventory, purchasing, suppliers, warehouses, stocktakes and day-to-day operations."
+
+James Wilson — Warehouse Operator
+
+"Receive goods, move inventory, scan items and complete assigned warehouse tasks."
+
+Daniel Brooks — Production Manager
+
+"Plan production, manage BOMs, track material availability and complete manufacturing orders."
+
+Emily Taylor — Viewer / Analyst
+
+"Explore inventory insights, stock movements and reporting without changing operational data."
+
+---
+
+# 3. APPLICATION STATE AND ROLE SWITCHING
+
+Implement a centralised demo identity state.
+
+Suggested conceptual structure:
+
+- appView: landing | role-selection | app
+- activeDemoUserId
+- activeRoleId
+- assignedWarehouseIds
+- permission configuration
+
+Use the existing context/state management system where possible.
+
+Do not introduce a second context or competing state-management system unnecessarily.
+
+## Behaviour
+
+- The initial visitor experience remains the existing marketing landing page.
+- Clicking Explore Demo or simulated Log in opens the role selection screen.
+- Selecting a role immediately enters the existing inventory application.
+- The application loads the selected user's permissions and restrictions.
+- Existing app modules render using the same shared components.
+- The currently selected demo user remains active when navigating between modules.
+- Switching between the marketing website and the application does not lose the current demo user or the demo's operational state.
+- Returning to the role selection screen must not reset inventory data.
+- Changing demo users must not reset the inventory dataset.
+- Demo users must share the same business inventory data, subject to access restrictions.
+- Users must not have to select a role every time they navigate to another module.
+- The selected demo identity should persist appropriately using the existing localStorage persistence strategy.
+- Ensure switching users is instantaneous.
+
+---
+
+# 4. GLOBAL DEMO USER SWITCHER
+
+Implement a Demo User Switcher in the existing application profile dropdown or topbar.
+
+Do not create an entirely new navigation system.
+
+The current demo identity should be visible through the existing user profile/avatar area.
+
+Display:
+
+- Avatar or initials.
+- User name.
+- Current role.
+- Optional warehouse assignment indicator.
+
+Clicking the identity dropdown should expose:
+
+- Current demo user and role.
+- Switch Demo User.
+- Back to Website.
+- Existing relevant profile UI, if already present.
+
+Clicking Switch Demo User should return the user to the existing role-selection screen.
+
+This must not reset any inventory, purchasing, manufacturing or stocktake data.
+
+Do not introduce a real logout process or authentication mechanism.
+
+---
+
+# 5. CENTRAL PERMISSION SYSTEM
+
+Implement a centralised permission engine.
+
+Avoid hardcoding individual role checks throughout the application.
+
+Use reusable permission definitions and helpers.
+
+Conceptually support:
+
+- permission definitions
+- role definitions
+- user-role assignments
+- warehouse assignments
+- permission evaluation
+- resource scope evaluation
+
+Example conceptual permissions:
+
+- dashboard.view
+- products.view
+- products.create
+- products.edit
+- products.delete
+- inventory.adjust
+- inventory.transfer
+- inventory.receive
+- inventory.issue
+- stocktake.view
+- stocktake.create
+- stocktake.perform
+- stocktake.reconcile
+- purchase_orders.view
+- purchase_orders.create
+- purchase_orders.edit
+- purchase_orders.approve
+- purchase_orders.receive
+- suppliers.view
+- suppliers.create
+- suppliers.edit
+- suppliers.delete
+- warehouses.view
+- warehouses.manage
+- manufacturing.view
+- manufacturing.bom.manage
+- manufacturing.order.create
+- manufacturing.order.edit
+- manufacturing.order.complete
+- reports.view
+- reports.inventory_valuation.view
+- users.view
+- users.manage
+- roles.view
+- roles.manage
+- settings.view
+- settings.manage
+- audit_log.view
+
+The actual implementation should follow existing coding conventions.
+
+Create reusable functions such as:
+
+- hasPermission(permission)
+- hasAnyPermission(permissions)
+- hasAllPermissions(permissions)
+- canAccessWarehouse(warehouseId)
+- canAccessModule(module)
+- canPerformAction(permission, resource)
+- getAccessibleWarehouses(user)
+
+These are conceptual helper names. Reuse existing architecture if similar helpers already exist.
+
+Permission checks should be used for:
+
+- Sidebar navigation.
+- Module access.
+- Buttons.
+- Actions.
+- Form submissions.
+- Modals.
+- Drawers.
+- Data visibility.
+- Warehouse restrictions.
+- Operational workflows.
+
+Do not rely exclusively on hiding buttons.
+
+When a user cannot perform an action, the action must not execute.
+
+For the frontend demo, permission enforcement should occur in the shared state/action handlers as well as the UI.
+
+---
+
+# 6. ROLE 1 — OWNER / ADMIN
+
+## Demo identity
+
+Name: Alex Morgan
+
+Role: Owner / Admin
+
+Avatar: AM
+
+Description:
+
+"Full access to the entire StockFlow business, team and inventory operation."
+
+This role represents the business owner or primary administrator.
+
+## Access
+
+The Owner / Admin should have unrestricted access to all existing application modules.
+
+### Dashboard
+
+- View all company KPIs.
+- View total inventory value.
+- View stock levels across Melbourne, Sydney and Brisbane.
+- View low-stock alerts.
+- View stock movement analytics.
+- View purchase order summaries.
+- View manufacturing performance.
+- View all company-wide charts and activity.
+
+### Products
+
+- View all products.
+- Create products.
+- Edit products.
+- Delete products where supported.
+- Manage SKU information.
+- Manage product descriptions.
+- Manage categories.
+- Manage barcodes.
+- Manage units of measure.
+- Manage reorder levels.
+- Manage inventory-related product settings.
+
+### Inventory
+
+- View stock at all locations.
+- Adjust stock quantities.
+- Record reasons for adjustments.
+- Initiate stock transfers.
+- Approve or complete supported inventory operations.
+- View stock movement history.
+- Manage stock allocation if supported.
+
+### Warehouses
+
+- View all warehouses.
+- Manage warehouses.
+- Manage locations, zones, racks and bins where supported.
+- Create warehouse locations.
+- Edit warehouse details.
+- Manage stock transfers.
+- View warehouse stock.
+
+### Stocktakes
+
+- Create stocktakes.
+- Assign stocktake operations.
+- View stocktake results.
+- Perform stocktakes.
+- Reconcile discrepancies.
+- Approve and complete reconciliations.
+- View stocktake history.
+
+### Purchasing
+
+- View all purchase orders.
+- Create purchase orders.
+- Edit purchase orders.
+- Approve purchase orders.
+- Cancel purchase orders where supported.
+- Receive purchase orders.
+- View purchasing history.
+
+### Suppliers
+
+- View all suppliers.
+- Create suppliers.
+- Edit supplier information.
+- Delete suppliers where supported.
+- Manage supplier information and supplier-product relationships where supported.
+
+### Manufacturing
+
+- View all BOMs.
+- Create BOMs.
+- Edit BOMs.
+- Manage component requirements.
+- Create production orders.
+- Edit production orders.
+- Start production.
+- Record material consumption.
+- Complete production orders.
+- Receive finished goods.
+- View production history.
+
+### Reports
+
+- Access all existing reports.
+- View inventory valuation.
+- View stock movements.
+- View stock ageing.
+- View low-stock reports.
+- View manufacturing reports.
+- View warehouse reports.
+- View purchasing reports.
+
+### Settings
+
+- Access all existing settings.
+- Manage users.
+- Manage roles.
+- Manage permissions.
+- Assign warehouses to users.
+- Manage demo users.
+- Access audit history.
+- Manage company settings.
+
+### Audit
+
+- View all audit entries.
+- View user activity.
+- View stock adjustments.
+- View purchase order changes.
+- View stocktake reconciliations.
+- View production activity.
+- View user and role changes.
+
+The Owner/Admin should never encounter a permission-denied screen in the demo.
+
+---
+
+# 7. ROLE 2 — INVENTORY MANAGER
+
+## Demo identity
+
+Name: Sarah Chen
+
+Role: Inventory Manager
+
+Avatar: SC
+
+Description:
+
+"Manage inventory, warehouses, suppliers, purchasing and stock accuracy."
+
+This role represents the person responsible for the company's day-to-day inventory operations.
+
+## Dashboard
+
+Allow:
+
+- View all company inventory KPIs.
+- View total inventory value.
+- View stock levels across warehouses.
+- View low-stock alerts.
+- View inventory movements.
+- View purchasing metrics.
+- View stocktake status.
+- View operational charts.
+
+Restrict:
+
+- Company security administration.
+- User management.
+- Role and permission management.
+- Sensitive configuration settings.
+
+## Products
+
+Allow:
+
+- View products.
+- Create products.
+- Edit products.
+- Manage product categories.
+- Manage SKUs.
+- Manage barcodes.
+- Manage units of measure.
+- Manage reorder levels.
+- Manage product inventory settings.
+
+Restrict:
+
+- Deleting products with existing stock or transactional history.
+- Administrative system configuration.
+
+If product deletion already exists, only expose it if it is safe and supported by the existing demo workflow.
+
+## Inventory
+
+Allow:
+
+- View inventory across all warehouses.
+- Adjust stock quantities.
+- Record stock adjustment reasons.
+- Perform inventory corrections.
+- Initiate stock transfers.
+- Manage inventory operations.
+- View movement history.
+- Manage stock levels and reorder thresholds.
+
+Restrict:
+
+- User administration.
+- Security configuration.
+- System-level settings.
+
+## Warehouses
+
+Allow:
+
+- View all warehouses.
+- View warehouse locations.
+- Manage operational warehouse information.
+- Manage locations, zones, racks and bins where supported.
+- Initiate stock transfers.
+- Manage warehouse inventory.
+
+Restrict:
+
+- Company-wide security settings.
+- User-role administration.
+
+## Stocktakes
+
+Allow:
+
+- Create stocktakes.
+- Assign stocktake tasks.
+- Perform stocktakes.
+- Record counted quantities.
+- Review discrepancies.
+- Reconcile stocktakes.
+- Complete stocktake workflows.
+- View stocktake history.
+
+## Purchase Orders
+
+Allow:
+
+- View purchase orders.
+- Create purchase orders.
+- Edit draft purchase orders.
+- Submit purchase orders.
+- Approve purchase orders.
+- Receive stock against purchase orders.
+- View purchasing history.
+- Manage operational purchasing workflows.
+
+Restrict:
+
+- User management.
+- Security configuration.
+
+## Suppliers
+
+Allow:
+
+- View suppliers.
+- Create suppliers.
+- Edit suppliers.
+- Manage supplier details.
+- View supplier purchasing history.
+- Manage supplier-product relationships where supported.
+
+Restrict:
+
+- Deleting suppliers if deletion would compromise existing transaction history.
+
+## Manufacturing
+
+Allow:
+
+- View BOMs.
+- View production orders.
+- View component availability.
+- View manufacturing-related stock movements.
+- View production status.
+
+Restrict:
+
+- Creating or modifying BOMs.
+- Creating production orders.
+- Starting or completing production.
+- Recording production material consumption.
+
+Manufacturing control remains primarily the Production Manager's responsibility.
+
+## Reports
+
+Allow:
+
+- View all inventory reports.
+- View stock valuation.
+- View warehouse reports.
+- View stock movement reports.
+- View stock ageing.
+- View stocktake reports.
+- View purchasing reports.
+- View low-stock reports.
+
+## Settings
+
+Allow:
+
+- View operational settings where necessary.
+
+Restrict:
+
+- User management.
+- Role management.
+- Permission configuration.
+- Company security settings.
+- Administrative system configuration.
+
+## Audit
+
+Allow:
+
+- View inventory-related audit history.
+- View stock adjustment history.
+- View stocktake history.
+- View purchasing history.
+- View warehouse operational activity.
+
+Restrict:
+
+- User administration audit details where unnecessary.
+- Security configuration.
+
+---
+
+# 8. ROLE 3 — WAREHOUSE OPERATOR
+
+## Demo identity
+
+Name: James Wilson
+
+Role: Warehouse Operator
+
+Avatar: JW
+
+Assigned warehouse: Melbourne Warehouse
+
+Description:
+
+"Handle receiving, picking, stock movements, scanning and stocktakes on the warehouse floor."
+
+This role represents an operational warehouse worker.
+
+The Warehouse Operator should have a visibly simpler and more focused application experience.
+
+## Warehouse restriction
+
+Assign James Wilson to Melbourne Warehouse only.
+
+For the demo:
+
+- Melbourne Warehouse is accessible.
+- Sydney Warehouse is inaccessible.
+- Brisbane Warehouse is inaccessible.
+
+Apply warehouse access restrictions consistently across:
+
+- Dashboard.
+- Products where warehouse-specific inventory is displayed.
+- Inventory quantities.
+- Stock movements.
+- Stock transfers.
+- Stocktakes.
+- Purchase order receiving.
+- Manufacturing-related warehouse operations where applicable.
+- Warehouse-specific reports.
+
+The user may see general product information where appropriate but must not see restricted warehouse quantities or restricted operational records.
+
+Do not expose restricted warehouse data through hidden UI elements, charts, tables, filters or summaries.
+
+## Dashboard
+
+Allow:
+
+- View a simplified operational dashboard.
+- View stock available in Melbourne Warehouse.
+- View assigned warehouse low-stock alerts.
+- View assigned warehouse stock movements.
+- View receiving tasks.
+- View stocktake tasks.
+- View warehouse operational summaries.
+
+Restrict:
+
+- Company-wide inventory valuation.
+- Other warehouse data.
+- Administrative metrics.
+- Company-wide financial summaries.
+- Security administration.
+
+## Products
+
+Allow:
+
+- Search products.
+- View product details.
+- View barcodes.
+- View units of measure.
+- View Melbourne warehouse stock levels.
+- View bin/location information.
+
+Restrict:
+
+- Creating products.
+- Editing product master data.
+- Deleting products.
+- Changing SKU information.
+- Changing reorder levels.
+- Changing product configuration.
+
+## Inventory
+
+Allow:
+
+- View assigned warehouse stock.
+- Record permitted operational movements.
+- Record receiving movements.
+- Record stock issued or picked where supported.
+- View stock movement history for the assigned warehouse.
+- Perform supported warehouse transfers.
+- Scan barcodes where barcode workflows exist.
+
+Restrict:
+
+- Arbitrary stock adjustments.
+- Unapproved inventory corrections.
+- Changes to inventory master data.
+- Changing company-wide stock configuration.
+- Viewing other warehouse stock.
+
+## Transfers
+
+Allow:
+
+- Execute supported transfer operations assigned to Melbourne Warehouse.
+- Record movement of stock between locations within permitted operational workflows.
+- Record transfer-related scanning and movement confirmations.
+
+Restrict:
+
+- Creating unrestricted inter-warehouse transfers.
+- Accessing Sydney and Brisbane inventory.
+- Initiating company-wide stock movement operations.
+
+If the existing transfer workflow requires manager initiation, preserve that workflow and allow the operator to execute or confirm assigned transfer tasks only.
+
+Do not invent a second transfer workflow.
+
+## Stocktakes
+
+Allow:
+
+- View assigned stocktake tasks.
+- Perform assigned stocktakes.
+- Scan products.
+- Record physical quantities.
+- Save counts.
+- Submit completed counts for review.
+
+Restrict:
+
+- Reconciliation.
+- Approving discrepancies.
+- Final stock adjustment from stocktake results.
+- Creating unrestricted stocktakes.
+
+## Purchase Orders
+
+Allow:
+
+- View purchase orders relevant to Melbourne Warehouse receiving.
+- View expected items.
+- View purchase order quantities.
+- Receive goods against existing approved purchase orders.
+- Record received quantities.
+- Record supported receiving discrepancies.
+- Complete the existing receiving workflow.
+
+Restrict:
+
+- Creating purchase orders.
+- Editing purchase order commercial details.
+- Approving purchase orders.
+- Cancelling purchase orders.
+- Changing suppliers.
+- Changing purchase prices or purchasing configuration.
+
+## Suppliers
+
+Allow:
+
+- View supplier information necessary for receiving.
+- View supplier names associated with assigned receiving tasks.
+
+Restrict:
+
+- Creating suppliers.
+- Editing suppliers.
+- Deleting suppliers.
+- Supplier administration.
+
+## Manufacturing
+
+Allow:
+
+- View relevant production-related warehouse tasks where supported.
+- View material picking requirements.
+- Record permitted component movement or picking activity where the existing workflow supports it.
+
+Restrict:
+
+- BOM creation and editing.
+- Production planning.
+- Creating production orders.
+- Approving production.
+- Completing production orders.
+- Recording unrestricted material consumption.
+
+Do not create separate manufacturing floor workflows if existing production-related inventory movements can be reused.
+
+## Reports
+
+Allow:
+
+- View limited warehouse operational reports.
+- View assigned warehouse stock levels.
+- View assigned warehouse movement history.
+- View assigned stocktake status.
+
+Restrict:
+
+- Company-wide stock valuation.
+- Financial inventory reports.
+- Other warehouse reports.
+- Company-wide analytics.
+
+## Settings
+
+Restrict all settings access except any minimal operational preference required by an existing supported workflow.
+
+## User management
+
+No access.
+
+## Audit
+
+Allow:
+
+- View own operational activity where appropriate.
+
+Restrict:
+
+- Company-wide audit logs.
+- User administration logs.
+- Security logs.
+
+---
+
+# 9. ROLE 4 — PRODUCTION MANAGER
+
+## Demo identity
+
+Name: Daniel Brooks
+
+Role: Production Manager
+
+Avatar: DB
+
+Description:
+
+"Manage BOMs, production orders, material availability, production consumption and finished goods."
+
+This role represents the person responsible for manufacturing operations.
+
+## Dashboard
+
+Allow:
+
+- View manufacturing dashboard metrics.
+- View active production orders.
+- View production status.
+- View material availability.
+- View production-related stock alerts.
+- View production completion summaries.
+- View manufacturing-related inventory metrics.
+- View relevant inventory overview.
+
+Restrict:
+
+- Company-wide financial administration.
+- User administration.
+- Security configuration.
+
+## Products
+
+Allow:
+
+- View all relevant products.
+- View raw materials.
+- View component SKUs.
+- View finished goods.
+- View units of measure.
+- View product information relevant to production.
+
+Restrict:
+
+- Creating general product records.
+- Deleting products.
+- Managing unrestricted product master data.
+
+If existing product creation is required for a supported manufacturing workflow, preserve the existing workflow but do not create redundant product-management capabilities.
+
+## Inventory
+
+Allow:
+
+- View raw material availability.
+- View component inventory.
+- View finished goods inventory.
+- View relevant warehouse locations.
+- View material movements.
+- View stock reserved or required for existing production workflows if supported.
+
+Restrict:
+
+- Arbitrary stock adjustments.
+- General inventory corrections.
+- Unrestricted stock transfers.
+- Editing reorder thresholds.
+- General inventory administration.
+
+## Warehouses
+
+Allow:
+
+- View warehouses.
+- View relevant locations.
+- View component and finished-goods locations.
+- View inventory required for production.
+
+Restrict:
+
+- Creating warehouses.
+- Deleting warehouses.
+- Managing warehouse configuration.
+- Unrestricted warehouse administration.
+
+## Stocktakes
+
+Allow:
+
+- View relevant stocktake information for production-related materials and finished goods.
+
+Restrict:
+
+- Creating company-wide stocktakes.
+- Reconciliation.
+- Approving stocktake adjustments.
+
+## Purchasing
+
+Allow:
+
+- View purchase orders.
+- View purchasing information relevant to material availability.
+- View purchase order status.
+- View expected materials and replenishment status.
+
+Restrict:
+
+- Creating purchase orders.
+- Approving purchase orders.
+- Editing purchasing commercial information.
+- Receiving purchase orders independently unless an existing production workflow requires a supported action.
+
+## Suppliers
+
+Allow:
+
+- View suppliers linked to materials.
+- View supplier-product relationships where supported.
+- View supplier information necessary for production planning.
+
+Restrict:
+
+- Creating suppliers.
+- Editing suppliers.
+- Deleting suppliers.
+- Supplier administration.
+
+## Manufacturing
+
+Allow:
+
+- View BOMs.
+- Create BOMs.
+- Edit BOMs.
+- Manage component quantities.
+- Manage production requirements.
+- View component availability.
+- Create production orders.
+- Edit production orders.
+- Start production orders.
+- Record component consumption.
+- Complete production orders.
+- Record finished goods.
+- View production history.
+- View production-related stock movements.
+
+Restrict:
+
+- Administrative security settings.
+- User administration.
+- Company-wide inventory adjustment administration.
+
+Production completion should use the existing production workflow and existing inventory movement logic.
+
+Do not introduce duplicate production screens, duplicate material consumption workflows or a separate manufacturing inventory system.
+
+## Reports
+
+Allow:
+
+- Manufacturing reports.
+- Production order reports.
+- Component availability reports.
+- Production completion reports.
+- Production-related stock movement reports.
+- Relevant inventory reports.
+
+Restrict:
+
+- Company-wide financial reporting where not relevant.
+- Administrative reports.
+- Security reports.
+
+## Settings
+
+Restrict all administrative settings.
+
+## User management
+
+No access.
+
+## Audit
+
+Allow:
+
+- View production-related activity.
+- View own production actions.
+- View production order history.
+
+Restrict:
+
+- Company-wide audit administration.
+- User management audit records.
+- Security logs.
+
+---
+
+# 10. ROLE 5 — VIEWER / ANALYST
+
+## Demo identity
+
+Name: Emily Taylor
+
+Role: Viewer / Analyst
+
+Avatar: ET
+
+Description:
+
+"Monitor inventory, analyse stock movements, review reports and explore business performance."
+
+This role represents an analyst, finance stakeholder or business employee who needs visibility but should not modify inventory.
+
+## Dashboard
+
+Allow:
+
+- View company dashboard.
+- View inventory KPIs.
+- View inventory value.
+- View low-stock alerts.
+- View warehouse summaries.
+- View purchasing summaries.
+- View stock movement analytics.
+- View manufacturing summaries.
+
+Restrict:
+
+- All modifications.
+
+## Products
+
+Allow:
+
+- View products.
+- Search products.
+- View SKUs.
+- View barcodes.
+- View categories.
+- View product details.
+- View inventory levels.
+
+Restrict:
+
+- Creating products.
+- Editing products.
+- Deleting products.
+- Modifying product master data.
+
+## Inventory
+
+Allow:
+
+- View stock levels.
+- View inventory value.
+- View stock movements.
+- View stock history.
+- View warehouse stock.
+
+Restrict:
+
+- Adjusting stock.
+- Creating movements.
+- Transferring stock.
+- Receiving stock.
+- Issuing stock.
+
+## Warehouses
+
+Allow:
+
+- View all warehouses.
+- View warehouse locations.
+- View inventory by warehouse.
+
+Restrict:
+
+- Managing warehouses.
+- Editing warehouse locations.
+- Creating transfers.
+- Changing warehouse configuration.
+
+## Stocktakes
+
+Allow:
+
+- View stocktake history.
+- View stocktake status.
+- View results.
+- View discrepancies.
+
+Restrict:
+
+- Creating stocktakes.
+- Performing stocktakes.
+- Reconciliation.
+- Approving stocktake results.
+
+## Purchase Orders
+
+Allow:
+
+- View purchase orders.
+- View purchasing status.
+- View order details.
+- View receiving status.
+- View purchase order history.
+
+Restrict:
+
+- Creating purchase orders.
+- Editing purchase orders.
+- Approving purchase orders.
+- Receiving goods.
+- Cancelling purchase orders.
+
+## Suppliers
+
+Allow:
+
+- View suppliers.
+- View supplier details.
+- View supplier-related purchasing history where supported.
+
+Restrict:
+
+- Creating suppliers.
+- Editing suppliers.
+- Deleting suppliers.
+
+## Manufacturing
+
+Allow:
+
+- View BOMs.
+- View production orders.
+- View component availability.
+- View production history.
+- View production-related inventory movements.
+
+Restrict:
+
+- Creating BOMs.
+- Editing BOMs.
+- Creating production orders.
+- Starting production.
+- Recording material consumption.
+- Completing production orders.
+
+## Reports
+
+Allow:
+
+- View all existing reports.
+- View inventory valuation.
+- View stock ageing.
+- View stock movement reports.
+- View low-stock reports.
+- View warehouse reports.
+- View purchasing reports.
+- View manufacturing reports.
+
+Restrict:
+
+- Modifying reports or report configurations if the existing workflow involves saving operational changes.
+- Any report action that modifies inventory or business records.
+
+## Settings
+
+Restrict all administrative settings.
+
+## User management
+
+No access.
+
+## Audit
+
+Allow:
+
+- View limited operational activity history if already available as part of reports.
+
+Restrict:
+
+- Administrative audit logs.
+- User and security audit details.
+
+## Important viewer behaviour
+
+The Viewer role must remain genuinely read-only.
+
+Do not merely hide buttons while leaving actions accessible.
+
+No forms should save changes.
+
+No stock adjustments should execute.
+
+No purchasing or manufacturing actions should execute.
+
+No destructive action should execute.
+
+Use existing read-only views wherever possible.
+
+---
+
+# 11. WAREHOUSE-SCOPED DATA ACCESS
+
+Implement warehouse scoping as a reusable layer, not as isolated UI conditions.
+
+Seed warehouse assignments:
+
+- Alex Morgan: All warehouses.
+- Sarah Chen: All warehouses.
+- James Wilson: Melbourne Warehouse only.
+- Daniel Brooks: All warehouses for production visibility and production operations, subject to the existing workflow.
+- Emily Taylor: All warehouses, read-only.
+
+For James Wilson, ensure:
+
+- Warehouse selector only shows Melbourne.
+- Dashboard warehouse data is scoped to Melbourne.
+- Stock movement history is scoped to Melbourne.
+- Stocktakes are scoped to Melbourne.
+- Receiving is scoped to Melbourne.
+- Operational inventory tables do not expose Sydney or Brisbane stock quantities.
+- Warehouse reports do not expose other warehouses.
+- Actions targeting other warehouses are denied.
+- URL or internal navigation to restricted warehouse screens cannot bypass permissions.
+
+Do not duplicate warehouse data.
+
+Use existing inventory records and apply access filtering.
+
+---
+
+# 12. SETTINGS — USERS & PERMISSIONS
+
+Add or refine the existing Settings area to include a Users & Permissions section.
+
+Do not create another user-management module elsewhere.
+
+## User directory
+
+Display:
+
+- Name.
+- Avatar.
+- Email.
+- Role.
+- Status.
+- Assigned warehouse(s).
+- Last active, using simulated data if the existing UI supports this field.
+
+Seed the five demo identities.
+
+The directory should be searchable and filterable using existing UI patterns.
+
+## User profile drawer
+
+When clicking a user, open a drawer containing:
+
+- Profile information.
+- Assigned role.
+- Assigned warehouse(s).
+- Status.
+- Permission summary.
+- Relevant activity history.
+
+## Edit user
+
+Allow the Admin to:
+
+- Edit display name.
+- Change role.
+- Assign warehouses.
+- Activate or deactivate users.
+
+These changes are simulated and persisted through existing demo persistence.
+
+Do not create a real invite or email sending system.
+
+If an Invite User button already exists or is needed, implement a simple simulated invitation modal using existing UI patterns, but do not build authentication or external email workflows.
+
+## Role management
+
+Display a role list.
+
+Provide a detailed permissions matrix for the five predefined roles.
+
+Allow the Admin to inspect permissions.
+
+If custom roles are implemented, keep them simple and optional.
+
+Do not create a complex role-builder wizard, multi-step workflow, permission onboarding system or separate role-management dashboard.
+
+Predefined roles must be the primary demo experience.
+
+Do not allow predefined role permission editing to unintentionally break the demo identities.
+
+If custom role creation is included, it must reuse the existing central permission engine and remain a secondary capability.
+
+---
+
+# 13. AUDIT HISTORY
+
+Use the existing activity log or stock movement history infrastructure wherever possible.
+
+Do not create redundant activity tracking systems.
+
+If a central audit log does not already exist, add a lightweight simulated audit log.
+
+Track relevant events such as:
+
+- Stock adjustment.
+- Stock transfer.
+- Stocktake submission.
+- Stocktake reconciliation.
+- Purchase order creation.
+- Purchase order approval.
+- Purchase order receiving.
+- Production order creation.
+- Production completion.
+- BOM modification.
+- User role changes.
+- Warehouse assignment changes.
+
+Each audit entry should contain:
+
+- Actor.
+- Action.
+- Entity.
+- Timestamp.
+- Relevant details.
+
+Use Australian date format DD/MM/YYYY.
+
+Audit entries should reflect the currently active demo identity when an action occurs.
+
+Do not fabricate historical audit events in a way that implies real activity. Clearly treat seeded audit events as demo data.
+
+---
+
+# 14. APPLICATION NAVIGATION AND ACCESS CONTROL
+
+Reuse the existing sidebar and topbar.
+
+Do not create role-specific sidebars from scratch.
+
+Instead, dynamically display existing navigation items according to permissions.
+
+### Owner / Admin
+
+Full existing navigation.
+
+### Inventory Manager
+
+Existing operational modules, excluding user management and restricted settings.
+
+### Warehouse Operator
+
+A focused navigation showing:
+
+- Dashboard.
+- Products.
+- Warehouses.
+- Stock Movements.
+- Stocktakes.
+- Purchase Orders, limited to receiving.
+- Relevant existing operational screens.
+
+Hide or restrict:
+
+- User management.
+- Settings.
+- Reports beyond permitted warehouse reports.
+- Supplier administration.
+- Manufacturing administration.
+
+### Production Manager
+
+Existing navigation showing:
+
+- Dashboard.
+- Products.
+- Warehouses.
+- Stock Movements.
+- Manufacturing.
+- Reports.
+- Relevant inventory and purchase visibility.
+
+Hide or restrict:
+
+- User management.
+- Settings.
+- Stocktake reconciliation.
+- General purchasing administration.
+
+### Viewer / Analyst
+
+Existing navigation showing:
+
+- Dashboard.
+- Products.
+- Warehouses.
+- Stock Movements.
+- Stocktakes.
+- Purchase Orders.
+- Suppliers.
+- Manufacturing.
+- Reports.
+
+All modules must be read-only.
+
+Do not create redundant navigation sections.
+
+---
+
+# 15. PERMISSION DENIED UX
+
+Create a unified permission-denied experience.
+
+When an unauthorised action is attempted:
+
+- Prevent the action.
+- Do not change inventory or operational data.
+- Display a concise, professional toast or dialog.
+- Explain that the action is unavailable for the current role.
+- Avoid aggressive or disruptive alerts.
+- Offer no unnecessary extra navigation.
+
+Example:
+
+"Your current role doesn't have permission to perform this action."
+
+For inaccessible modules, direct navigation should be handled gracefully.
+
+If the user manually navigates to a restricted module, display a polished access-restricted state or redirect them to their permitted dashboard.
+
+Do not leave blank pages.
+
+Do not expose restricted records or data while showing an access-denied message.
+
+---
+
+# 16. DESIGN AND VISUAL QUALITY
+
+Maintain the existing StockFlow design system.
+
+Typography:
+
+- Plus Jakarta Sans for display and headings.
+- Public Sans for body content and operational UI.
+- JetBrains Mono with tabular numerals for SKUs, barcodes and financial values.
+
+Colour palette:
+
+- Background: #F8FAFC
+- Surface: #FFFFFF
+- Text: #0F172A
+- Primary accent: #059669
+
+Design requirements:
+
+- Professional Australian B2B SaaS visual language.
+- Crisp and clean UI.
+- Responsive layouts.
+- Consistent spacing.
+- Subtle transitions.
+- Clear role labels.
+- Accessible contrast.
+- Keyboard-accessible role selection.
+- Responsive role cards.
+- Consistent modal and drawer patterns.
+- Avoid excessive badges.
+- Avoid clutter.
+- Avoid redundant status labels.
+- Avoid decorative elements that interfere with operational usability.
+
+The role-selection screen should feel like a deliberate product experience, not a generic login page.
+
+---
+
+# 17. LOCAL STORAGE AND DEMO STATE
+
+Use the existing localStorage architecture.
+
+Preserve the existing inventory data persistence key and business data wherever possible.
+
+Persist:
+
+- Current demo identity.
+- Existing inventory state.
+- Existing operational changes.
+- Existing simulated user and role configurations if supported.
+- Existing stocktake, purchasing and manufacturing state.
+
+Do not reset demo data on role switching.
+
+Do not overwrite existing inventory state when implementing RBAC.
+
+Do not create conflicting localStorage keys or duplicate state stores.
+
+Maintain compatibility with existing stockflow_demo_v1 persistence wherever possible.
+
+If new RBAC state requires additional persistence, add it carefully without breaking the existing saved demo.
+
+The existing demo reset action, if present, should reset demo business data using its current intended behaviour.
+
+Do not create multiple reset buttons or redundant reset workflows.
+
+---
+
+# 18. RESPONSIVE BEHAVIOUR
+
+The role-selection screen must work on:
+
+- Desktop.
+- Tablet.
+- Mobile.
+
+On desktop:
+
+- Display five role cards in a clean responsive grid.
+- Use a visually balanced layout.
+
+On tablet:
+
+- Reduce the number of columns.
+- Maintain comfortable card spacing.
+
+On mobile:
+
+- Stack cards vertically.
+- Make role selection touch-friendly.
+- Maintain readable descriptions.
+- Avoid horizontal scrolling.
+- Maintain the StockFlow logo and Back to Website access.
+
+The existing application must continue to work responsively for all five roles.
+
+---
+
+# 19. IMPLEMENTATION AND TESTING CHECKLIST
+
+Implement the feature directly in the existing application.
+
+After implementation, test each role.
+
+### Role selection
+
+- Explore Demo opens role selection.
+- Simulated Log in opens role selection.
+- All five role cards work.
+- Selecting a role enters the existing application.
+- Back to Website works.
+- Switching demo users works.
+- Switching users does not reset inventory.
+- The current role is visible.
+- Role selection is keyboard accessible.
+
+### Owner / Admin
+
+- All modules are accessible.
+- All existing actions continue to work.
+- User management is accessible.
+- Settings are accessible.
+- Warehouse access is unrestricted.
+
+### Inventory Manager
+
+- Operational modules are accessible.
+- Stock adjustment works.
+- Stocktakes can be reconciled.
+- Purchasing and receiving work.
+- Suppliers can be managed.
+- User management is inaccessible.
+- Restricted manufacturing actions are inaccessible.
+
+### Warehouse Operator
+
+- Melbourne warehouse access works.
+- Sydney and Brisbane data are restricted.
+- Stock receiving works.
+- Permitted movements work.
+- Stocktake counting works.
+- Reconciliation is restricted.
+- Purchase order creation and approval are restricted.
+- User management is inaccessible.
+- Settings are inaccessible.
+
+### Production Manager
+
+- BOM management works.
+- Production order creation works.
+- Production order editing works.
+- Production consumption works.
+- Production completion works.
+- Relevant inventory movements are reflected.
+- General stock adjustments are restricted.
+- User management is inaccessible.
+- Settings are inaccessible.
+
+### Viewer / Analyst
+
+- Existing modules can be viewed.
+- Reports are accessible.
+- Data is read-only.
+- Forms cannot save changes.
+- Stock adjustments cannot execute.
+- Purchase orders cannot be created or approved.
+- Production orders cannot be created or completed.
+- User management is inaccessible.
+- Settings are inaccessible.
+
+### Persistence
+
+- Existing inventory data persists.
+- Current role persists appropriately.
+- Role switching does not reset inventory.
+- Existing localStorage functionality remains intact.
+- Existing demo reset functionality works correctly.
+
+### Final quality assurance
+
+- Fix all introduced runtime errors.
+- Fix build errors.
+- Fix broken navigation.
+- Fix permission bypasses within the frontend state/action handlers.
+- Fix responsive layout issues.
+- Verify existing modules have not been removed or duplicated.
+- Ensure no redundant workflows have been added.
+- Ensure all existing interactive functionality remains intact.
+
+At completion, provide a concise summary of the implemented RBAC experience, permissions, role restrictions and any remaining limitations.
+
+Do not stop at generating a plan. Implement the changes in the existing project.
