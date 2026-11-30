@@ -2,7 +2,7 @@ services:
   - type: web
     name: stockflow-demo
     runtime: static
-    buildCommand: npm install && npm run build
+    buildCommand: bun run build
     staticPublishPath: dist
     routes:
       - type: rewrite
